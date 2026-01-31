@@ -1,0 +1,26 @@
+{
+  "name": "fingertip-resonance",
+  "version": "1.0.0",
+  "description": "手势音乐可视化交互平台 - 让身体成为乐器，让动作成为旋律",
+  "main": "public/index.html",
+  "scripts": {
+    "start": "npx http-server . -p 8000 -o public/index.html",
+    "serve": "python -m http.server 8000",
+    "dev": "npx live-server --entry=public/index.html"
+  },
+  "keywords": [
+    "gesture",
+    "music",
+    "visualization",
+    "mediapipe",
+    "tonejs",
+    "interactive",
+    "audio-visual"
+  ],
+  "author": "Claude Code",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "live-server": "^1.2.2"
+  }
+}

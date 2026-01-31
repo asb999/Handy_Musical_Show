@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>指尖共鸣 - 手势音乐可视化交互平台</title>
+    <link rel="stylesheet" href="../src/css/style.css">
+</head>
+<body>
+    <!-- 加载遮罩 -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <h1 class="loading-title">指尖共鸣</h1>
+            <p class="loading-text">Fingertip Resonance</p>
+            <p class="loading-status" id="loading-status">正在加载资源...</p>
+            <p class="loading-progress" id="loading-progress"></p>
+            <button id="skip-loading" class="btn-secondary" style="display: none;">跳过等待，直接进入</button>
+        </div>
+    </div>
+
+    <!-- 欢迎引导 -->
+    <div id="welcome-screen" class="welcome-screen hidden">
+        <div class="welcome-content">
+            <h1 class="welcome-title">欢迎来到指尖共鸣</h1>
+            <p class="welcome-subtitle">让你的身体成为乐器，让动作成为旋律</p>
+
+            <div class="welcome-steps">
+                <div class="step-card">
+                    <div class="step-icon">📷</div>
+                    <h3>1. 允许摄像头访问</h3>
+                    <p>我们需要使用摄像头来识别你的手势</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">✋</div>
+                    <h3>2. 伸出你的手</h3>
+                    <p>展示不同的手势来创造音乐与特效</p>
+                </div>
+                <div class="step-card">
+                    <div class="step-icon">🎵</div>
+                    <h3>3. 享受创作</h3>
+                    <p>用手势演奏属于你的视听艺术</p>
+                </div>
+            </div>
+
+            <button id="start-btn" class="btn-primary">
+                <span class="btn-text">开始体验</span>
+                <span class="btn-shine"></span>
+            </button>
+
+            <p class="privacy-note">
+                🔒 所有处理在本地进行，你的视频不会被上传
+            </p>
+        </div>
+    </div>
+
+    <!-- 主应用界面 -->
+    <div id="app-container" class="app-container hidden">
+        <!-- 背景特效画布 -->
+        <canvas id="visual-canvas" class="visual-canvas"></canvas>
+
+        <!-- 顶部状态栏 -->
+        <header class="app-header">
+            <div class="header-left">
+                <h1 class="app-title">指尖共鸣</h1>
+                <span class="app-status" id="app-status">🟢 准备就绪</span>
+            </div>
+
+            <div class="header-controls">
+                <button class="control-btn" id="style-btn" title="切换音乐风格">
+                    <span class="btn-icon">🎵</span>
+                    <span class="btn-label" id="current-style">自然音韵</span>
+                </button>
+                <button class="control-btn" id="record-btn" title="录制创作">
+                    <span class="btn-icon">⏺️</span>
+                    <span class="btn-label">录制</span>
+                </button>
+                <button class="control-btn" id="screenshot-btn" title="截图">
+                    <span class="btn-icon">📸</span>
+                </button>
+                <button class="control-btn" id="help-btn" title="手势帮助">
+                    <span class="btn-icon">❓</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="app-main">
+            <!-- 左侧摄像头和手势信息 -->
+            <div class="left-panel">
+                <!-- 摄像头预览 -->
+                <div class="camera-container">
+                    <video id="video-feed" class="video-feed" autoplay playsinline muted></video>
+                    <canvas id="hand-canvas" class="hand-canvas"></canvas>
+                    <div class="camera-overlay">
+                        <div class="gesture-indicator" id="gesture-indicator">
+                            <div class="gesture-icon" id="current-gesture-icon">✋</div>
+                            <div class="gesture-name" id="current-gesture-name">等待手势...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 当前效果信息 -->
+                <div class="effect-info">
+                    <div class="info-item">
+                        <span class="info-label">音乐效果</span>
+                        <span class="info-value" id="music-effect">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">视觉特效</span>
+                        <span class="info-value" id="visual-effect">-</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">置信度</span>
+                        <span class="info-value" id="confidence">0%</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧手势图鉴 -->
+            <div class="right-panel">
+                <h3 class="panel-title">手势图鉴</h3>
+                <div class="gesture-guide">
+                    <div class="gesture-card active" data-gesture="open_palm">
+                        <div class="gesture-emoji">👋</div>
+                        <div class="gesture-info">
+                            <div class="gesture-title">张开手掌</div>
+                            <div class="gesture-desc">柔和和弦，暖色光芒</div>
+                        </div>
+                    </div>
+                    <div class="gesture-card" data-gesture="fist">
+                        <div class="gesture-emoji">✊</div>
+                        <div class="gesture-info">
+                            <div class="gesture-title">握拳</div>
+                            <div class="gesture-desc">星空凝聚，深邃效果</div>
+                        </div>
+                    </div>
+                    <div class="gesture-card" data-gesture="point">
+                        <div class="gesture-emoji">☝️</div>
+                        <div class="gesture-info">
+                            <div class="gesture-title">食指指向</div>
+                            <div class="gesture-desc">光束射线，清脆笛声</div>
+                        </div>
+                    </div>
+                    <div class="gesture-card" data-gesture="peace">
+                        <div class="gesture-emoji">✌️</div>
+                        <div class="gesture-info">
+                            <div class="gesture-title">剪刀手</div>
+                            <div class="gesture-desc">双音和声，双重光轨</div>
+                        </div>
+                    </div>
+                    <div class="gesture-card" data-gesture="heart">
+                        <div class="gesture-emoji">🤟</div>
+                        <div class="gesture-info">
+                            <div class="gesture-title">爱心手势</div>
+                            <div class="gesture-desc">温馨和弦，爱心粒子</div>
+                        </div>
+                    </div>
+                    <div class="gesture-card" data-gesture="clap">
+                        <div class="gesture-emoji">👏</div>
+                        <div class="gesture-info">
+                            <div class="gesture-title">拍手</div>
+                            <div class="gesture-desc">节奏打击，涟漪扩散</div>
+                        </div>
+                    </div>
+                    <div class="gesture-card" data-gesture="wave">
+                        <div class="gesture-emoji">🌊</div>
+                        <div class="gesture-info">
+                            <div class="gesture-title">挥手</div>
+                            <div class="gesture-desc">滑音效果，波浪流动</div>
+                        </div>
+                    </div>
+                    <div class="gesture-card" data-gesture="circle">
+                        <div class="gesture-emoji">🔄</div>
+                        <div class="gesture-info">
+                            <div class="gesture-title">画圆</div>
+                            <div class="gesture-desc">旋转音效，螺旋图案</div>
+                        </div>
+                    </div>
+                    <div class="gesture-card" data-gesture="thumbs_up">
+                        <div class="gesture-emoji">👍</div>
+                        <div class="gesture-info">
+                            <div class="gesture-title">点赞</div>
+                            <div class="gesture-desc">愉悦音效，星星闪烁</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部控制栏 -->
+        <footer class="app-footer">
+            <div class="footer-controls">
+                <div class="slider-control">
+                    <label class="slider-label">特效强度</label>
+                    <input type="range" id="intensity-slider" class="slider" min="0" max="100" value="70">
+                    <span class="slider-value" id="intensity-value">70%</span>
+                </div>
+                <div class="slider-control">
+                    <label class="slider-label">音量</label>
+                    <input type="range" id="volume-slider" class="slider" min="0" max="100" value="60">
+                    <span class="slider-value" id="volume-value">60%</span>
+                </div>
+            </div>
+            <div class="session-info">
+                <span>会话时长: <span id="session-time">00:00</span></span>
+                <span>手势次数: <span id="gesture-count">0</span></span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 手势帮助弹窗 -->
+    <div id="help-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>手势使用指南</h2>
+                <button class="modal-close" id="help-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-section">
+                    <h3>基础手势</h3>
+                    <div class="help-grid">
+                        <div class="help-item">
+                            <span class="help-emoji">👋</span>
+                            <div>
+                                <strong>张开手掌</strong>
+                                <p>手掌完全张开，五指分开</p>
+                            </div>
+                        </div>
+                        <div class="help-item">
+                            <span class="help-emoji">✊</span>
+                            <div>
+                                <strong>握拳</strong>
+                                <p>手指完全握紧成拳</p>
+                            </div>
+                        </div>
+                        <div class="help-item">
+                            <span class="help-emoji">☝️</span>
+                            <div>
+                                <strong>食指指向</strong>
+                                <p>只伸出食指，其他手指握紧</p>
+                            </div>
+                        </div>
+                        <div class="help-item">
+                            <span class="help-emoji">✌️</span>
+                            <div>
+                                <strong>剪刀手</strong>
+                                <p>伸出食指和中指呈V形</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="help-section">
+                    <h3>动态手势</h3>
+                    <div class="help-grid">
+                        <div class="help-item">
+                            <span class="help-emoji">👏</span>
+                            <div>
+                                <strong>拍手</strong>
+                                <p>双手或单手快速开合</p>
+                            </div>
+                        </div>
+                        <div class="help-item">
+                            <span class="help-emoji">🌊</span>
+                            <div>
+                                <strong>挥手</strong>
+                                <p>手掌左右移动</p>
+                            </div>
+                        </div>
+                        <div class="help-item">
+                            <span class="help-emoji">🔄</span>
+                            <div>
+                                <strong>画圆</strong>
+                                <p>用手指在空中画圆</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="help-tips">
+                    <h4>💡 小贴士</h4>
+                    <ul>
+                        <li>确保手部在摄像头画面范围内</li>
+                        <li>保持适当的光线条件</li>
+                        <li>手势保持清晰，不要过于快速移动</li>
+                        <li>尝试组合不同手势创造独特效果</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 风格切换弹窗 -->
+    <div id="style-modal" class="modal hidden">
+        <div class="modal-content style-modal-content">
+            <div class="modal-header">
+                <h2>选择音乐风格</h2>
+                <button class="modal-close" id="style-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="style-grid">
+                    <div class="style-card active" data-style="natural">
+                        <div class="style-icon">🌿</div>
+                        <h3>自然音韵</h3>
+                        <p>风声、水声、鸟鸣等自然采样</p>
+                    </div>
+                    <div class="style-card" data-style="electronic">
+                        <div class="style-icon">⚡</div>
+                        <h3>电子合成</h3>
+                        <p>现代电子音色与节拍</p>
+                    </div>
+                    <div class="style-card" data-style="classical">
+                        <div class="style-icon">🎹</div>
+                        <h3>古典和弦</h3>
+                        <p>钢琴、弦乐等经典乐器</p>
+                    </div>
+                    <div class="style-card" data-style="world">
+                        <div class="style-icon">🌏</div>
+                        <h3>世界音乐</h3>
+                        <p>不同文化的特色乐器</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 错误提示弹窗 -->
+    <div id="error-modal" class="modal hidden">
+        <div class="modal-content" style="max-width: 500px;">
+            <div class="modal-header">
+                <h2 style="color: #f44;">⚠️ 出错了</h2>
+                <button class="modal-close" onclick="document.getElementById('error-modal').classList.add('hidden')">×</button>
+            </div>
+            <div class="modal-body">
+                <p id="error-message"></p>
+                <div style="margin-top: 20px; text-align: center;">
+                    <button class="btn-primary" onclick="location.reload()">重新加载</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本引入 - 使用可靠的CDN -->
+    <!-- Tone.js -->
+    <script src="https://unpkg.com/tone@14.8.49/build/Tone.js"></script>
+
+    <!-- MediaPipe -->
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/drawing_utils/drawing_utils.js" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous"></script>
+
+    <!-- 本地模块 -->
+    <script src="../src/js/audioEngine.js"></script>
+    <script src="../src/js/visualEngine.js"></script>
+    <script src="../src/js/gestureRecognizer.js"></script>
+    <script src="../src/js/app.js"></script>
+</body>
+</html>
